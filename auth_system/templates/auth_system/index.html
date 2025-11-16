@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Система Аутентификации</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            overflow: hidden;
+        }
+        .header {
+            background: #2c3e50;
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+        .nav {
+            background: #34495e;
+            padding: 10px;
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+        .nav a {
+            color: white;
+            text-decoration: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            transition: background 0.3s;
+            cursor: pointer;
+        }
+        .nav a:hover {
+            background: #1abc9c;
+        }
+        .content {
+            padding: 30px;
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+        input, textarea, select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #bdc3c7;
+            border-radius: 5px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+        input:focus, textarea:focus, select:focus {
+            border-color: #3498db;
+            outline: none;
+        }
+        button {
+            background: #3498db;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: background 0.3s;
+        }
+        button:hover {
+            background: #2980b9;
+        }
+        .alert {
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 5px;
+        }
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        .alert-error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        .user-info {
+            background: #ecf0f1;
+            padding: 20px;
+            border-radius: 5px;
+            margin: 20px 0;
+        }
+        .hidden {
+            display: none;
+        }
+        .logout-btn {
+            background: #e74c3c;
+        }
+        .logout-btn:hover {
+            background: #c0392b;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🔐 Система Аутентификации</h1>
+            <p>Демонстрация работы кастомной системы аутентификации</p>
+        </div>
+        
+        <div class="nav">
+            <a onclick="showSection('login')">Вход</a>
+            <a onclick="showSection('register')">Регистрация</a>
+            <a onclick="showSection('profile')">Профиль</a>
+            <a onclick="showSection('permissions')">Разрешения</a>
+            <a onclick="logout()" class="logout-btn">Выход</a>
+        </div>
+        
+        <div class="content">
+            <!-- Секция входа -->
+            <div id="login-section" class="section">
+                <h2>Вход в систему</h2>
+                <form id="loginForm">
+                    <div class="form-group">
+                        <label for="loginEmail">Email:</label>
+                        <input type="email" id="loginEmail" placeholder="user@example.com" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="loginPassword">Пароль:</label>
+                        <input type="password" id="loginPassword" placeholder="Введите пароль" required>
+                    </div>
+                    <button type="submit">Войти</button>
+                </form>
+                <div id="loginMessage"></div>
+            </div>
+
+            <!-- Секция регистрации -->
+            <div id="register-section" class="section hidden">
+                <h2>Регистрация нового пользователя</h2>
+                <form id="registerForm">
+                    <div class="form-group">
+                        <label for="regEmail">Email:</label>
+                        <input type="email" id="regEmail" placeholder="user@example.com" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="regFirstName">Имя:</label>
+                        <input type="text" id="regFirstName" placeholder="Иван" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="regLastName">Фамилия:</label>
+                        <input type="text" id="regLastName" placeholder="Петров" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="regPassword">Пароль:</label>
+                        <input type="password" id="regPassword" placeholder="Не менее 8 символов" required minlength="8">
+                    </div>
+                    <div class="form-group">
+                        <label for="regPasswordConfirm">Подтверждение пароля:</label>
+                        <input type="password" id="regPasswordConfirm" placeholder="Повторите пароль" required>
+                    </div>
+                    <button type="submit">Зарегистрироваться</button>
+                </form>
+                <div id="registerMessage"></div>
+            </div>
+
+            <!-- Секция профиля -->
+            <div id="profile-section" class="section hidden">
+                <h2>Профиль пользователя</h2>
+                <div id="profileContent">
+                    <p>Загрузка данных профиля...</p>
+                </div>
+                <h3>Обновить профиль</h3>
+                <form id="updateProfileForm">
+                    <div class="form-group">
+                        <label for="updateFirstName">Имя:</label>
+                        <input type="text" id="updateFirstName">
+                    </div>
+                    <div class="form-group">
+                        <label for="updateLastName">Фамилия:</label>
+                        <input type="text" id="updateLastName">
+                    </div>
+                    <button type="submit">Обновить профиль</button>
+                </form>
+                <div id="profileMessage"></div>
+                
+                <!-- Секция опасной зоны - ПРОСТОЙ СПОСОБ ЧЕРЕЗ API -->
+                <div style="margin-top: 30px; border-top: 2px solid #e74c3c; padding-top: 20px;">
+                    <h3 style="color: #e74c3c;">⚠️ Опасная зона</h3>
+                    <p style="color: #666; margin-bottom: 15px; font-size: 14px;">
+                        Эти действия нельзя отменить. Будьте осторожны!
+                    </p>
+                    
+                    <!-- Простая кнопка удаления через API -->
+                    <div style="background: #fdf2f2; padding: 20px; border-radius: 5px; border: 1px solid #e74c3c;">
+                        <p style="margin-bottom: 15px; font-weight: bold;">
+                            Удаление аккаунта через API (надежный способ):
+                        </p>
+                        
+                        <button type="button" onclick="deleteAccountViaAPI()" 
+                                style="background: #e74c3c; color: white; padding: 12px 24px; 
+                                       border: none; border-radius: 4px; cursor: pointer; font-weight: bold;
+                                       transition: background 0.3s;"
+                                onmouseover="this.style.background='#c0392b'" 
+                                onmouseout="this.style.background='#e74c3c'">
+                            🗑️ Удалить мой аккаунт
+                        </button>
+                        
+                        <div id="apiDeleteMessage" style="margin-top: 15px;"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Секция разрешений -->
+            <div id="permissions-section" class="section hidden">
+                <h2>Ваши разрешения в системе</h2>
+                <div id="permissionsContent">
+                    <p>Загрузка списка разрешений...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentToken = localStorage.getItem('authToken');
+        
+        // Показываем секцию при загрузке
+        document.addEventListener('DOMContentLoaded', function() {
+            if (currentToken) {
+                showSection('profile');
+            } else {
+                showSection('login');
+            }
+        });
+        
+        function showSection(sectionName) {
+            // Скрываем все секции
+            document.querySelectorAll('.section').forEach(section => {
+                section.classList.add('hidden');
+            });
+            
+            // Показываем выбранную секцию
+            const targetSection = document.getElementById(sectionName + '-section');
+            if (targetSection) {
+                targetSection.classList.remove('hidden');
+            }
+            
+            // Загружаем данные если нужно
+            if ((sectionName === 'profile' || sectionName === 'permissions') && currentToken) {
+                loadUserData();
+            }
+        }
+        
+        // Обработчик формы входа
+        document.getElementById('loginForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const email = document.getElementById('loginEmail').value;
+            const password = document.getElementById('loginPassword').value;
+            
+            try {
+                const response = await fetch('/api/auth/login/', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ email, password })
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    currentToken = data.token;
+                    localStorage.setItem('authToken', data.token);
+                    showMessage('loginMessage', `✅ Успешный вход! Добро пожаловать, ${data.user.first_name}`, 'success');
+                    // Очищаем форму
+                    document.getElementById('loginForm').reset();
+                    // Переходим к профилю
+                    setTimeout(() => showSection('profile'), 1500);
+                } else {
+                    showMessage('loginMessage', `❌ Ошибка: ${data.email || data.password || 'Неверные данные'}`, 'error');
+                }
+            } catch (error) {
+                showMessage('loginMessage', '❌ Ошибка сети', 'error');
+            }
+        });
+        
+        // Обработчик формы регистрации
+        document.getElementById('registerForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const formData = {
+                email: document.getElementById('regEmail').value,
+                first_name: document.getElementById('regFirstName').value,
+                last_name: document.getElementById('regLastName').value,
+                password: document.getElementById('regPassword').value,
+                password_confirm: document.getElementById('regPasswordConfirm').value
+            };
+            
+            // Простая валидация паролей
+            if (formData.password !== formData.password_confirm) {
+                showMessage('registerMessage', '❌ Пароли не совпадают', 'error');
+                return;
+            }
+            
+            if (formData.password.length < 8) {
+                showMessage('registerMessage', '❌ Пароль должен быть не менее 8 символов', 'error');
+                return;
+            }
+            
+            try {
+                const response = await fetch('/api/auth/register/', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(formData)
+                });
+                
+                const data = await response.json();
+                
+                if (response.status === 201) {
+                    currentToken = data.token;
+                    localStorage.setItem('authToken', data.token);
+                    showMessage('registerMessage', '✅ Регистрация успешна! Вы автоматически вошли в систему.', 'success');
+                    // Очищаем форму
+                    document.getElementById('registerForm').reset();
+                    // Переходим к профилю
+                    setTimeout(() => showSection('profile'), 1500);
+                } else {
+                    const errors = Object.values(data).flat().join(', ');
+                    showMessage('registerMessage', `❌ Ошибка регистрации: ${errors}`, 'error');
+                }
+            } catch (error) {
+                showMessage('registerMessage', '❌ Ошибка сети', 'error');
+            }
+        });
+        
+        // Загрузка данных пользователя
+        async function loadUserData() {
+            if (!currentToken) {
+                showMessage('profileMessage', '❌ Сначала войдите в систему', 'error');
+                showSection('login');
+                return;
+            }
+            
+            try {
+                // Загружаем профиль
+                const profileResponse = await fetch('/api/auth/profile/', {
+                    headers: {
+                        'Authorization': `Token ${currentToken}`
+                    }
+                });
+                
+                if (profileResponse.ok) {
+                    const profile = await profileResponse.json();
+                    document.getElementById('profileContent').innerHTML = `
+                        <div class="user-info">
+                            <p><strong>Email:</strong> ${profile.email}</p>
+                            <p><strong>Имя:</strong> ${profile.first_name}</p>
+                            <p><strong>Фамилия:</strong> ${profile.last_name}</p>
+                            <p><strong>Дата регистрации:</strong> ${new Date(profile.date_joined).toLocaleDateString('ru-RU')}</p>
+                            <p><strong>Последний вход:</strong> ${profile.last_login ? new Date(profile.last_login).toLocaleString('ru-RU') : 'Первый вход'}</p>
+                        </div>
+                    `;
+                    
+                    // Заполняем форму обновления
+                    document.getElementById('updateFirstName').value = profile.first_name;
+                    document.getElementById('updateLastName').value = profile.last_name;
+                } else {
+                    // Токен невалидный
+                    localStorage.removeItem('authToken');
+                    currentToken = null;
+                    showSection('login');
+                }
+                
+                // Загружаем разрешения
+                const permResponse = await fetch('/api/auth/permissions/', {
+                    headers: {
+                        'Authorization': `Token ${currentToken}`
+                    }
+                });
+                
+                if (permResponse.ok) {
+                    const permissions = await permResponse.json();
+                    if (permissions.permissions && permissions.permissions.length > 0) {
+                        const permissionsHtml = permissions.permissions.map(perm => 
+                            `<p>• <strong>${perm.resource}</strong> - ${perm.action} (${perm.resource_type})</p>`
+                        ).join('');
+                        document.getElementById('permissionsContent').innerHTML = permissionsHtml;
+                    } else {
+                        document.getElementById('permissionsContent').innerHTML = '<p>У вас пока нет специальных разрешений</p>';
+                    }
+                }
+                
+            } catch (error) {
+                console.error('Error loading user data:', error);
+                showMessage('profileMessage', '❌ Ошибка загрузки данных', 'error');
+            }
+        }
+        
+        // Обработчик обновления профиля
+        document.getElementById('updateProfileForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const updateData = {
+                first_name: document.getElementById('updateFirstName').value,
+                last_name: document.getElementById('updateLastName').value
+            };
+            
+            try {
+                const response = await fetch('/api/auth/profile/', {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Token ${currentToken}`
+                    },
+                    body: JSON.stringify(updateData)
+                });
+                
+                if (response.ok) {
+                    showMessage('profileMessage', '✅ Профиль успешно обновлен!', 'success');
+                    // Перезагружаем данные
+                    setTimeout(() => loadUserData(), 1000);
+                } else {
+                    showMessage('profileMessage', '❌ Ошибка обновления профиля', 'error');
+                }
+            } catch (error) {
+                showMessage('profileMessage', '❌ Ошибка сети', 'error');
+            }
+        });
+        
+        // Функция выхода
+        async function logout() {
+            if (!currentToken) {
+                showSection('login');
+                return;
+            }
+            
+            try {
+                const response = await fetch('/api/auth/logout/', {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Token ${currentToken}`
+                    }
+                });
+                
+                if (response.ok) {
+                    localStorage.removeItem('authToken');
+                    currentToken = null;
+                    showMessage('loginMessage', '✅ Вы успешно вышли из системы', 'success');
+                    showSection('login');
+                }
+            } catch (error) {
+                console.error('Logout error:', error);
+            }
+        }
+        
+        // Функция удаления аккаунта через API
+        async function deleteAccountViaAPI() {
+            const token = localStorage.getItem('authToken');
+            if (!token) {
+                showMessage('apiDeleteMessage', '❌ Сначала войдите в систему', 'error');
+                return;
+            }
+            
+            // Двойное подтверждение
+            if (!confirm('🚨 ВНИМАНИЕ!\n\nВы собираетесь УДАЛИТЬ СВОЙ АККАУНТ. Это действие:\n• Немедленно выйдет вас из системы\n• Заблокирует вход в аккаунт\n• Не может быть отменено!\n\nВы уверены, что хотите продолжить?')) {
+                return;
+            }
+            
+            const userInput = prompt('Для подтверждения введите "УДАЛИТЬ":');
+            if (userInput !== 'УДАЛИТЬ') {
+                showMessage('apiDeleteMessage', '❌ Отменено: неправильное подтверждение', 'error');
+                return;
+            }
+            
+            try {
+                showMessage('apiDeleteMessage', '⏳ Удаляем аккаунт...', 'success');
+                
+                const response = await fetch('/api/auth/delete-account/', {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Token ${token}`
+                    }
+                });
+                
+                if (response.ok) {
+                    const result = await response.json();
+                    showMessage('apiDeleteMessage', '✅ Аккаунт успешно удален! Перенаправляем...', 'success');
+                    
+                    // Очищаем токен и перенаправляем
+                    localStorage.removeItem('authToken');
+                    currentToken = null;
+                    setTimeout(() => {
+                        window.location.href = '/web/';
+                    }, 2000);
+                    
+                } else {
+                    const errorData = await response.json();
+                    showMessage('apiDeleteMessage', `❌ Ошибка: ${errorData.error || 'Неизвестная ошибка'}`, 'error');
+                }
+            } catch (error) {
+                showMessage('apiDeleteMessage', '❌ Ошибка сети', 'error');
+            }
+        }
+        
+        // Функция для показа сообщений
+        function showMessage(elementId, message, type) {
+            const element = document.getElementById(elementId);
+            const alertClass = type === 'success' ? 'alert-success' : 'alert-error';
+            element.innerHTML = `<div class="alert ${alertClass}">${message}</div>`;
+            element.classList.remove('hidden');
+            
+            // Автоматически скрываем сообщения через 5 секунд
+            if (type === 'success') {
+                setTimeout(() => {
+                    element.innerHTML = '';
+                    element.classList.add('hidden');
+                }, 5000);
+            }
+        }
+    </script>
+</body>
+</html>
